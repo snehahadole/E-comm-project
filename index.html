@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Amazon.in — Online Shopping India</title>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<header>
+  <div class="nav-top">
+    <!-- Logo -->
+    <div class="logo" onclick="goHome()">
+      <span class="logo-txt">amazon</span>
+      <span class="logo-sub">.in</span>
+    </div>
+
+    <!-- Deliver to -->
+    <div class="deliver" onclick="openModal('addrModal')">
+      <span class="deliver-icon">📍</span>
+      <div class="deliver-text">
+        <span class="deliver-top">Deliver to</span>
+        <span class="deliver-bot" id="deliverLoc">India</span>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="searchbar" style="position:relative">
+      <select class="search-cat" id="catSel">
+        <option>All</option><option>Electronics</option><option>Mobiles</option>
+        <option>Fashion</option><option>Home &amp; Kitchen</option>
+        <option>Books</option><option>Sports</option><option>Beauty</option><option>Toys</option>
+      </select>
+      <input class="search-inp" id="searchInp" type="text" placeholder="Search Amazon.in"
+        oninput="onType(this.value)" onkeydown="if(event.key==='Enter')doSearch()"/>
+      <button class="search-btn" onclick="doSearch()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </button>
+      <div class="sugg-box" id="suggBox"></div>
+    </div>
+
+    <!-- Flag -->
+    <div class="nav-flag">🇮🇳 EN</div>
+
+    <!-- Account -->
+    <div class="nav-item" onclick="handleAccount()">
+      <span class="nav-item-top">Hello, <span id="navUser">sign in</span></span>
+      <span class="nav-item-bot">Account &amp; Lists ▾</span>
+    </div>
+
+    <!-- Returns -->
+    <div class="nav-item returns" onclick="showPage('orders')">
+      <span class="nav-item-top">Returns</span>
+      <span class="nav-item-bot">&amp; Orders</span>
+    </div>
+
+    <!-- Cart -->
+    <div class="nav-cart" onclick="showPage('cart')">
+      <svg width="34" height="30" viewBox="0 0 34 30" fill="none">
+        <path d="M1 1h5l3.5 16h16l3.5-11H9" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="13" cy="27" r="2" fill="white"/>
+        <circle cx="27" cy="27" r="2" fill="white"/>
+      </svg>
+      <span class="cart-qty" id="cartBadge">0</span>
+      <span class="cart-lbl">Cart</span>
+    </div>
+  </div>
+
+  <!-- Sub-nav -->
+  <nav class="nav-sub">
+    <div class="nav-sub-inner">
+      <span class="sub-item all" onclick="toggleSB()">☰ All</span>
+      <span class="sub-item" onclick="filterCat('electronics')">Electronics</span>
+      <span class="sub-item" onclick="filterCat('mobiles')">Mobiles</span>
+      <span class="sub-item" onclick="filterCat('fashion')">Fashion</span>
+      <span class="sub-item" onclick="filterCat('home')">Home &amp; Kitchen</span>
+      <span class="sub-item" onclick="filterCat('beauty')">Beauty</span>
+      <span class="sub-item" onclick="filterCat('sports')">Sports</span>
+      <span class="sub-item" onclick="filterCat('books')">Books</span>
+      <span class="sub-item" onclick="filterCat('toys')">Toys</span>
+      <span class="sub-item deal" onclick="window.location.href='deals.html'">Today's Deals</span>
+      <span class="sub-item" onclick="window.location.href='wishlist.html'">Wishlist</span>
+      <span class="sub-item" onclick="window.location.href='account.html'">Your Account</span>
+      <span class="sub-item" onclick="window.location.href='admin.html'">Admin</span>
+    </div>
+  </nav>
+</header>
+
+<!-- Sidebar overlay -->
+<div class="sb-overlay" id="sbOverlay" onclick="toggleSB()"></div>
+<div class="sidebar" id="sidebar">
+  <div class="sb-head"><span class="sb-head-ico">👤</span><span id="sbUser">Hello, Sign in</span></div>
+  <div class="sb-section">Trending Categories</div>
+  <div class="sb-link" onclick="filterCat('electronics');toggleSB()">Electronics</div>
+  <div class="sb-link" onclick="filterCat('mobiles');toggleSB()">Mobiles</div>
+  <div class="sb-link" onclick="filterCat('fashion');toggleSB()">Fashion</div>
+  <div class="sb-link" onclick="filterCat('home');toggleSB()">Home &amp; Kitchen</div>
+  <div class="sb-link" onclick="filterCat('sports');toggleSB()">Sports</div>
+  <div class="sb-link" onclick="filterCat('beauty');toggleSB()">Beauty</div>
+  <div class="sb-link" onclick="filterCat('books');toggleSB()">Books</div>
+  <div class="sb-link" onclick="filterCat('toys');toggleSB()">Toys &amp; Games</div>
+  <div class="sb-section">Help &amp; Settings</div>
+  <div class="sb-link" onclick="handleAccount();toggleSB()">Your Account</div>
+  <div class="sb-link" onclick="showPage('orders');toggleSB()">Your Orders</div>
+  <div class="sb-link" onclick="window.location.href='wishlist.html'">Wishlist</div>
+  <div class="sb-link" onclick="window.location.href='admin.html'">Admin Dashboard</div>
+</div>
+
+<!-- ══════ PAGES ══════ -->
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-slide">
+      <div class="hero-content">
+        <div class="hero-tag">🎉 Great Indian Festival — Up to 70% Off</div>
+        <h1 class="hero-h1">Millions of Products.<br/>Incredible Prices.</h1>
+        <p class="hero-p">Free delivery on eligible orders. Shop electronics, fashion, home essentials and more.</p>
+        <button class="hero-btn" onclick="document.getElementById('dealSection').scrollIntoView({behavior:'smooth'})">Shop Now</button>
+      </div>
+      <div class="hero-emoji">🛍️</div>
+    </div>
+    <div class="hero-bottom-fade"></div>
+  </div>
+
+  <div class="wrap">
+    <!-- Deal cards -->
+    <div class="deal-row" id="dealSection">
+      <div class="deal-card" onclick="filterCat('electronics')">
+        <h3>Up to 60% off</h3>
+        <p>Electronics</p>
+        <div class="deal-emoji">⚡</div>
+        <span class="deal-link">See all deals</span>
+      </div>
+      <div class="deal-card" onclick="filterCat('fashion')">
+        <h3>Minimum 50% off</h3>
+        <p>Fashion</p>
+        <div class="deal-emoji">👗</div>
+        <span class="deal-link">See all deals</span>
+      </div>
+      <div class="deal-card" onclick="filterCat('home')">
+        <h3>Starting ₹99</h3>
+        <p>Home &amp; Kitchen</p>
+        <div class="deal-emoji">🏠</div>
+        <span class="deal-link">See all deals</span>
+      </div>
+      <div class="deal-card" onclick="filterCat('beauty')">
+        <h3>Under ₹999</h3>
+        <p>Beauty &amp; Care</p>
+        <div class="deal-emoji">✨</div>
+        <span class="deal-link">See all deals</span>
+      </div>
+    </div>
+
+    <!-- Products -->
+    <div class="section-box">
+      <div class="section-hdr">
+        <h2 id="prodTitle">Best Sellers</h2>
+        <a class="see-all" onclick="goHome()">See all results →</a>
+      </div>
+      <div class="prod-grid" id="prodGrid"></div>
+    </div>
+
+    <!-- Category banners -->
+    <div class="cat-row">
+      <div class="cat-card" onclick="filterCat('mobiles')">
+        <div class="cat-emoji">📱</div>
+        <div class="cat-info"><h3>Mobiles</h3><p>Starting ₹6,999</p><a>Shop now</a></div>
+      </div>
+      <div class="cat-card" onclick="filterCat('books')">
+        <div class="cat-emoji">📚</div>
+        <div class="cat-info"><h3>Books</h3><p>Under ₹299</p><a>Shop now</a></div>
+      </div>
+      <div class="cat-card" onclick="filterCat('sports')">
+        <div class="cat-emoji">🏃</div>
+        <div class="cat-info"><h3>Sports &amp; Fitness</h3><p>Up to 50% off</p><a>Shop now</a></div>
+      </div>
+      <div class="cat-card" onclick="filterCat('toys')">
+        <div class="cat-emoji">🧸</div>
+        <div class="cat-info"><h3>Toys &amp; Games</h3><p>For every age</p><a>Shop now</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL -->
+<div class="page" id="page-detail">
+  <div class="wrap">
+    <div class="crumb" id="crumb"></div>
+    <div class="detail-layout">
+      <!-- Thumbnails -->
+      <div class="thumb-col" id="thumbs"></div>
+      <!-- Main image -->
+      <div class="main-img" id="mainImg"></div>
+      <!-- Info -->
+      <div>
+        <div class="d-brand" id="dBrand"></div>
+        <div class="d-name" id="dName"></div>
+        <div class="d-stars-row">
+          <span class="d-stars" id="dStars"></span>
+          <a class="d-rcnt" id="dRcnt"></a>
+          <span class="d-sold" id="dSold"></span>
+        </div>
+        <div class="hr"></div>
+        <div class="mrp-row">
+          <span class="mrp-lbl">M.R.P.:</span>
+          <span class="mrp-val" id="dMRP"></span>
+        </div>
+        <div class="deal-price-row">
+          <span class="deal-lbl">Deal Price:</span>
+          <span class="d-price" id="dPrice"></span>
+          <span class="off-badge" id="dOff"></span>
+        </div>
+        <div class="d-save" id="dSave"></div>
+        <div class="emi-note">No Cost EMI available. <a>Details</a></div>
+        <div class="hr"></div>
+        <div class="d-delivery">
+          <div class="d-del-row">
+            <span class="d-del-lbl">FREE Delivery</span>
+            <span id="dDelDate">Tomorrow, if ordered within 5 hrs</span>
+          </div>
+          <div class="d-del-row">
+            <span class="d-del-lbl">Deliver to</span>
+            <a class="d-del-a" id="dDelTo">Select location</a>
+          </div>
+        </div>
+        <div class="hr"></div>
+        <div class="d-stock">In Stock.</div>
+        <div class="qty-row">
+          <label>Qty:</label>
+          <select class="qty-sel" id="dQty">
+            <option>1</option><option>2</option><option>3</option><option>4</option>
+            <option>5</option><option>6</option><option>7</option><option>8</option>
+            <option>9</option><option>10</option>
+          </select>
+        </div>
+        <div class="d-btns">
+          <button class="btn-cart" onclick="addFromDetail()">Add to Cart</button>
+          <button class="btn-now" onclick="buyNow()">Buy Now</button>
+        </div>
+        <div class="d-meta">
+          <div class="d-meta-row"><span>Sold by</span><a>Amazon Seller Services</a></div>
+          <div class="d-meta-row"><span>Fulfilled by</span><a>Amazon</a></div>
+          <div class="d-meta-row"><span>Returns</span><span>Eligible within 10 days</span></div>
+          <div class="d-meta-row"><span>Warranty</span><span>1 Year Manufacturer Warranty</span></div>
+        </div>
+      </div>
+      <!-- Buy box -->
+      <div class="buy-box">
+        <div class="bb-price" id="bbPrice"></div>
+        <div class="bb-free">FREE Delivery <strong id="bbDate"></strong></div>
+        <div class="bb-stock">In Stock</div>
+        <div class="qty-row"><label>Qty:</label>
+          <select class="qty-sel" id="bbQty"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+        </div>
+        <button class="btn-cart" style="margin-bottom:8px" onclick="addFromDetail()">Add to Cart</button>
+        <button class="btn-now" onclick="buyNow()">Buy Now</button>
+        <div class="bb-secure">🔒 Secure transaction</div>
+        <div class="bb-meta">
+          <div>Ships from <strong>Amazon</strong></div>
+          <div>Sold by <strong>Amazon</strong></div>
+        </div>
+      </div>
+    </div>
+    <div class="about-section">
+      <h2>About this item</h2>
+      <ul id="dDesc"></ul>
+    </div>
+  </div>
+</div>
+
+<!-- CART -->
+<div class="page" id="page-cart">
+  <div class="wrap">
+    <div class="cart-layout">
+      <div class="cart-box">
+        <h1 class="cart-h1">Shopping Cart</h1>
+        <div class="cart-price-hdr">Price</div>
+        <div id="cartItems"></div>
+        <div class="cart-subtotal">
+          Subtotal (<span id="cartCnt">0</span> item<span id="cartPlr">s</span>):
+          <strong id="cartTotal">₹0</strong>
+        </div>
+      </div>
+      <div>
+        <div class="cart-side">
+          <div class="free-del">✅ Your order qualifies for FREE Delivery.</div>
+          <div class="cart-side-sub">
+            Subtotal (<span id="cartCntS">0</span> item<span id="cartPlrS">s</span>):
+            <strong id="cartTotalS">₹0</strong>
+          </div>
+          <label class="gift-row"><input type="checkbox"/> This order contains a gift</label>
+          <button class="buy-btn" onclick="goCheckout()">Proceed to Buy</button>
+          <div style="font-size:12px;color:#565959;text-align:center">EMI available. <a style="color:#007185">Learn more</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKOUT / PAYMENT -->
+<div class="page" id="page-checkout">
+  <div class="wrap">
+    <div class="checkout-layout">
+      <div>
+
+        <!-- Step 1: Address -->
+        <div class="step" id="stepAddr">
+          <div class="step-hdr">
+            <div class="step-num">1</div>
+            <div class="step-title">Delivery Address</div>
+          </div>
+          <div class="step-body">
+            <div class="f2">
+              <div class="fg"><label>Full Name *</label><input type="text" id="p_name" placeholder="Your name"/></div>
+              <div class="fg"><label>Mobile *</label><input type="tel" id="p_phone" placeholder="10-digit number"/></div>
+            </div>
+            <div class="fg"><label>Flat, House No., Street *</label><input type="text" id="p_addr1" placeholder="Street address"/></div>
+            <div class="fg"><label>Area, Colony, Sector *</label><input type="text" id="p_addr2" placeholder="Locality"/></div>
+            <div class="f2">
+              <div class="fg"><label>Pincode *</label><input type="text" id="p_pin" placeholder="6-digit pincode" maxlength="6"/></div>
+              <div class="fg"><label>City *</label><input type="text" id="p_city" placeholder="Town/City"/></div>
+            </div>
+            <div class="fg">
+              <label>State *</label>
+              <select id="p_state">
+                <option value="">-- Select --</option>
+                <option>Andhra Pradesh</option><option>Delhi</option><option>Gujarat</option>
+                <option>Karnataka</option><option>Kerala</option><option>Madhya Pradesh</option>
+                <option>Maharashtra</option><option>Punjab</option><option>Rajasthan</option>
+                <option>Tamil Nadu</option><option>Telangana</option><option>Uttar Pradesh</option>
+                <option>West Bengal</option>
+              </select>
+            </div>
+            <div class="addr-type">
+              <label><input type="radio" name="addrType" value="home" checked/> 🏠 Home</label>
+              <label><input type="radio" name="addrType" value="work"/> 🏢 Work</label>
+            </div>
+            <button class="step-btn" onclick="continueToPayment()">Use this address</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Payment -->
+        <div class="step locked" id="stepPay">
+          <div class="step-hdr">
+            <div class="step-num">2</div>
+            <div class="step-title">Payment Method</div>
+          </div>
+          <div class="step-body">
+            <div class="pm-list">
+
+              <div class="pm-item">
+                <label class="pm-lbl">
+                  <input type="radio" name="pm" value="upi" onchange="openPM('upi')"/> UPI
+                  <span class="pm-tags"><span class="pm-tag">GPay</span><span class="pm-tag">PhonePe</span><span class="pm-tag">Paytm</span><span class="pm-tag">BHIM</span></span>
+                </label>
+                <div class="pm-panel" id="pm-upi">
+                  <div class="upi-row">
+                    <div class="upi-app" onclick="pickUPI(this,'GPay')">📱 Google Pay</div>
+                    <div class="upi-app" onclick="pickUPI(this,'PhonePe')">📲 PhonePe</div>
+                    <div class="upi-app" onclick="pickUPI(this,'Paytm')">💙 Paytm</div>
+                    <div class="upi-app" onclick="pickUPI(this,'BHIM')">🏦 BHIM</div>
+                  </div>
+                  <div class="fg">
+                    <label>Or enter UPI ID</label>
+                    <div class="inp-row">
+                      <input type="text" id="upiId" placeholder="yourname@okicici"/>
+                      <button class="verify-btn" onclick="verifyUPI()">Verify</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pm-item">
+                <label class="pm-lbl">
+                  <input type="radio" name="pm" value="card" onchange="openPM('card')"/> Credit / Debit / ATM Card
+                  <span class="pm-tags"><span class="pm-tag v">VISA</span><span class="pm-tag m">MC</span><span class="pm-tag r">RuPay</span></span>
+                </label>
+                <div class="pm-panel" id="pm-card">
+                  <div class="fg"><label>Card Number</label><input type="text" id="cNum" placeholder="0000 0000 0000 0000" maxlength="19" oninput="fmtCard(this)"/></div>
+                  <div class="f2">
+                    <div class="fg"><label>MM / YY</label><input type="text" id="cExp" placeholder="MM/YY" maxlength="5" oninput="fmtExp(this)"/></div>
+                    <div class="fg"><label>CVV</label><input type="password" id="cCVV" placeholder="•••" maxlength="4"/></div>
+                  </div>
+                  <div class="fg"><label>Name on Card</label><input type="text" id="cName" placeholder="Name as on card"/></div>
+                  <label class="save-card-row"><input type="checkbox" checked/> Securely save card</label>
+                </div>
+              </div>
+
+              <div class="pm-item">
+                <label class="pm-lbl">
+                  <input type="radio" name="pm" value="netbanking" onchange="openPM('netbanking')"/> Net Banking
+                </label>
+                <div class="pm-panel" id="pm-netbanking">
+                  <div class="bank-row">
+                    <div class="bank-opt" onclick="pickBank(this,'SBI')">🏦 SBI</div>
+                    <div class="bank-opt" onclick="pickBank(this,'HDFC')">🏦 HDFC</div>
+                    <div class="bank-opt" onclick="pickBank(this,'ICICI')">🏦 ICICI</div>
+                    <div class="bank-opt" onclick="pickBank(this,'Axis')">🏦 Axis</div>
+                    <div class="bank-opt" onclick="pickBank(this,'Kotak')">🏦 Kotak</div>
+                    <div class="bank-opt" onclick="pickBank(this,'PNB')">🏦 PNB</div>
+                  </div>
+                  <div class="fg">
+                    <label>Other Banks</label>
+                    <select id="bankSel"><option value="">-- Select Bank --</option><option>Bank of Baroda</option><option>Canara Bank</option><option>Yes Bank</option><option>IndusInd Bank</option></select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pm-item">
+                <label class="pm-lbl"><input type="radio" name="pm" value="emi" onchange="openPM('emi')"/> EMI (Easy Installments)</label>
+                <div class="pm-panel" id="pm-emi">
+                  <div class="emi-opts">
+                    <label class="emi-opt"><input type="radio" name="emiP"/> 3 months — No Cost EMI (HDFC)</label>
+                    <label class="emi-opt"><input type="radio" name="emiP"/> 6 months — No Cost EMI (SBI Card)</label>
+                    <label class="emi-opt"><input type="radio" name="emiP"/> 9 months — 13% p.a.</label>
+                    <label class="emi-opt"><input type="radio" name="emiP"/> 12 months — 13% p.a.</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pm-item">
+                <label class="pm-lbl"><input type="radio" name="pm" value="cod" onchange="openPM('cod')"/> Cash on Delivery</label>
+                <div class="pm-panel" id="pm-cod">
+                  <div class="info-note">💵 Pay when delivered. ₹30 COD charge applicable.</div>
+                </div>
+              </div>
+
+            </div>
+            <button class="step-btn" style="margin-top:14px" onclick="placeOrder()" id="placeBtn">Use this payment method</button>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step locked" id="stepReview">
+          <div class="step-hdr">
+            <div class="step-num">3</div>
+            <div class="step-title">Review Items and Delivery</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Summary -->
+      <div class="co-side">
+        <div class="co-sum">
+          <button class="step-btn" onclick="placeOrder()">Place your order</button>
+          <p class="agree-txt" style="margin-top:10px">By placing your order, you agree to Amazon's <a>privacy notice</a> and <a>conditions of use</a>.</p>
+          <div class="sum-h3">Order Summary</div>
+          <div class="sum-row"><span>Items:</span><span id="sumItems">₹0</span></div>
+          <div class="sum-row"><span>Delivery:</span><span class="green">FREE</span></div>
+          <div class="sum-div"></div>
+          <div class="sum-total"><span>Order Total:</span><span id="sumTotal">₹0</span></div>
+          <div class="prime-note">🛡️ Prime eligible order</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="page" id="page-success">
+  <div class="wrap">
+    <div class="success-box">
+      <div class="success-hdr">
+        <div class="success-chk">✓</div>
+        <div>
+          <h1>Order Placed, Thank you!</h1>
+          <p id="successMsg">Confirmation sent to your registered email.</p>
+        </div>
+      </div>
+      <div class="success-meta">
+        <div class="sm-card"><div class="sm-lbl">Order ID</div><div class="sm-val" id="sId"></div></div>
+        <div class="sm-card"><div class="sm-lbl">Total Paid</div><div class="sm-val" id="sTot"></div></div>
+        <div class="sm-card"><div class="sm-lbl">Payment</div><div class="sm-val" id="sPay"></div></div>
+        <div class="sm-card"><div class="sm-lbl">Est. Delivery</div><div class="sm-val" id="sDel"></div></div>
+      </div>
+      <div class="track-box">
+        <h2>Track your order</h2>
+        <div class="timeline">
+          <div class="tnode"><div class="tdot done">✓</div><div class="tinfo"><strong>Order Placed</strong><span>Just now</span></div></div>
+          <div class="tline done"></div>
+          <div class="tnode"><div class="tdot active">⦿</div><div class="tinfo"><strong>Processing</strong><span>Preparing</span></div></div>
+          <div class="tline"></div>
+          <div class="tnode"><div class="tdot">○</div><div class="tinfo"><strong>Shipped</strong><span id="sShip"></span></div></div>
+          <div class="tline"></div>
+          <div class="tnode"><div class="tdot">○</div><div class="tinfo"><strong>Delivered</strong><span id="sDelDate"></span></div></div>
+        </div>
+      </div>
+      <div class="success-acts">
+        <button class="s-btn-main" onclick="showPage('orders')">View Your Orders</button>
+        <button class="s-btn-alt" onclick="goHome()">Continue Shopping</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ORDERS -->
+<div class="page" id="page-orders">
+  <div class="wrap">
+    <div class="orders-page">
+      <h1>Your Orders</h1>
+      <div class="orders-bar">
+        <select class="ord-filter-sel"><option>Last 30 days</option><option>Last 3 months</option><option>2025</option><option>2024</option></select>
+        <div class="ord-search-wrap">
+          <input type="text" placeholder="Search all orders"/>
+          <button>Search Orders</button>
+        </div>
+      </div>
+      <div id="ordersList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal-bg" id="authModal">
+  <div class="auth-box">
+    <button class="modal-x" onclick="closeModal('authModal')">✕</button>
+
+    <div id="loginView">
+      <h2>Sign in</h2>
+      <p class="auth-sub">New customer? <a class="auth-link" onclick="showReg()">Start here.</a></p>
+      <div class="fg"><label>Email or mobile number</label><input type="text" id="lgId" placeholder=""/></div>
+      <div class="fg"><label>Password <a class="forgot-lnk">Forgot?</a></label><input type="password" id="lgPass" placeholder="At least 6 characters"/></div>
+      <button class="auth-btn" onclick="doLogin()">Sign in</button>
+      <p class="auth-terms">By continuing, you agree to Amazon's <a>Conditions of Use</a> and <a>Privacy Notice</a>.</p>
+    </div>
+
+    <div id="regView" style="display:none">
+      <h2>Create account</h2>
+      <div class="f2">
+        <div class="fg"><label>First name</label><input type="text" id="rgFname" placeholder=""/></div>
+        <div class="fg"><label>Last name</label><input type="text" id="rgLname" placeholder=""/></div>
+      </div>
+      <div class="fg"><label>Mobile or email</label><input type="text" id="rgEmail" placeholder=""/></div>
+      <div class="fg"><label>Password</label><input type="password" id="rgPass" placeholder="At least 6 characters"/></div>
+      <div class="fg"><label>Re-enter password</label><input type="password" id="rgPass2" placeholder=""/></div>
+      <button class="auth-btn" onclick="doRegister()">Create your Amazon account</button>
+      <div class="auth-or"><span>Already have an account?</span></div>
+      <button class="auth-alt-btn" onclick="showLogin()">Sign in ›</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADDR MODAL -->
+<div class="modal-bg" id="addrModal">
+  <div class="auth-box" style="max-width:360px">
+    <button class="modal-x" onclick="closeModal('addrModal')">✕</button>
+    <h2>Choose your location</h2>
+    <p class="auth-sub">Delivery options vary by location</p>
+    <div class="fg">
+      <label>Enter pincode</label>
+      <div class="inp-row">
+        <input type="text" id="pinInp" placeholder="6-digit pincode" maxlength="6"/>
+        <button class="verify-btn" onclick="applyPin()">Apply</button>
+      </div>
+    </div>
+    <p style="text-align:center;color:#888;margin:10px 0;font-size:13px">— or —</p>
+    <button class="auth-btn" onclick="applyPin()">Detect my location</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-top" onclick="scrollTo(0,0)">Back to top</div>
+  <div class="foot-links">
+    <div class="foot-col">
+      <h4>Get to Know Us</h4>
+      <a>About Amazon</a><a>Careers</a><a>Press Releases</a><a>Amazon Science</a>
+    </div>
+    <div class="foot-col">
+      <h4>Connect with Us</h4>
+      <a>Facebook</a><a>Twitter</a><a>Instagram</a>
+    </div>
+    <div class="foot-col">
+      <h4>Make Money with Us</h4>
+      <a>Sell on Amazon</a><a>Become an Affiliate</a><a>Global Selling</a>
+    </div>
+    <div class="foot-col">
+      <h4>Let Us Help You</h4>
+      <a>Your Account</a><a>Returns Centre</a><a>Help</a>
+    </div>
+  </div>
+  <div class="foot-bot">
+    <div class="foot-logo">amazon<span>.in</span></div>
+    <div class="foot-copy">© 2025, Amazon.in — All rights reserved.</div>
+    <div class="foot-policy">
+      <a>Conditions of Use</a><a>Privacy Notice</a><a>Interest-Based Ads</a>
+    </div>
+  </div>
+</footer>
+
+<script src="products.js"></script>
+<script src="db.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

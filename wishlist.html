@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Your Wishlist — Amazon.in</title>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<header>
+  <div class="nav-top">
+    <div class="logo" onclick="window.location.href='index.html'"><span class="logo-txt">amazon</span><span class="logo-sub">.in</span></div>
+    <div class="nav-item" style="flex:1;max-width:600px;flex-direction:row;align-items:center">
+      <div class="searchbar" style="width:100%">
+        <input class="search-inp" type="text" placeholder="Search Amazon.in" onkeydown="if(event.key==='Enter')window.location.href='index.html'"/>
+        <button class="search-btn" onclick="window.location.href='index.html'">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="nav-cart" onclick="window.location.href='index.html'">
+      <svg width="34" height="30" viewBox="0 0 34 30" fill="none"><path d="M1 1h5l3.5 16h16l3.5-11H9" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13" cy="27" r="2" fill="white"/><circle cx="27" cy="27" r="2" fill="white"/></svg>
+      <span class="cart-qty" id="cartBadge">0</span>
+      <span class="cart-lbl">Cart</span>
+    </div>
+  </div>
+  <nav class="nav-sub"><div class="nav-sub-inner">
+    <span class="sub-item" onclick="window.location.href='index.html'">← Back to Shopping</span>
+    <span class="sub-item deal" onclick="window.location.href='deals.html'">Today's Deals</span>
+    <span class="sub-item" onclick="window.location.href='account.html'">Your Account</span>
+    <span class="sub-item" onclick="window.location.href='admin.html'">Admin</span>
+  </div></nav>
+</header>
+
+<div class="wrap">
+  <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px">
+    <h1 style="font-size:24px;font-weight:400">Your Wishlist (<span id="wCnt">0</span> items)</h1>
+    <select style="border:1px solid #888;border-radius:3px;padding:5px 8px;background:#f0f2f2;font-size:13px" onchange="renderWish(this.value)">
+      <option value="">Sort: Date Added</option>
+      <option value="pa">Price: Low to High</option>
+      <option value="pd">Price: High to Low</option>
+      <option value="r">Highest Rated</option>
+    </select>
+  </div>
+  <div id="wishContent"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<footer>
+  <div class="foot-top" onclick="scrollTo(0,0)">Back to top</div>
+  <div class="foot-bot"><div class="foot-logo">amazon<span>.in</span></div><div class="foot-copy">© 2025, Amazon.in</div></div>
+</footer>
+
+<script src="products.js"></script>
+<script>
+let cart = JSON.parse(localStorage.getItem('amzn_cart')||'[]');
+let tmr;
+
+function init() {
+  document.getElementById('cartBadge').textContent = cart.reduce((a,c)=>a+c.qty,0);
+  renderWish();
+}
+
+function renderWish(sort) {
+  let wish = JSON.parse(localStorage.getItem('amzn_wish')||'[]');
+  let items = wish.map(id=>PRODUCTS.find(p=>p.id===id)).filter(Boolean);
+  if (sort==='pa') items.sort((a,b)=>a.price-b.price);
+  if (sort==='pd') items.sort((a,b)=>b.price-a.price);
+  if (sort==='r')  items.sort((a,b)=>b.rating-a.rating);
+  document.getElementById('wCnt').textContent = items.length;
+  const box = document.getElementById('wishContent');
+  if (!items.length) {
+    box.innerHTML = `<div class="empty"><div class="empty-icon">❤️</div><h3>Your Wishlist is empty</h3><p>Save items you love to come back to them later.</p><button class="e-btn" onclick="window.location.href='index.html'">Continue Shopping</button></div>`;
+    return;
+  }
+  box.innerHTML = `<div class="prod-grid">${items.map(p=>{
+    const off=Math.round((p.mrp-p.price)/p.mrp*100);
+    const inCart=cart.some(c=>c.id===p.id);
+    const stars='★'.repeat(Math.floor(p.rating))+(p.rating%1>=.5?'½':'');
+    return `<div class="prod-card">
+      <button class="prod-wish" onclick="remove(${p.id})" title="Remove">✕</button>
+      <div class="prod-img">${p.emoji}</div>
+      <div class="prod-brand">${p.brand}</div>
+      <div class="prod-name">${p.name}</div>
+      <div class="prod-stars"><span class="stars-ico">${stars}</span><a class="stars-cnt">${p.reviews.toLocaleString()}</a></div>
+      <div class="prod-prices">
+        <span class="price-now">₹${p.price.toLocaleString()}</span>
+        <span class="price-was">₹${p.mrp.toLocaleString()}</span>
+        <span class="price-off">(${off}% off)</span>
+      </div>
+      ${p.prime?'<div class="prime-lbl">✓ Prime</div>':''}
+      <button class="add-btn ${inCart?'added':''}" id="ab${p.id}" onclick="addToCart(${p.id})">${inCart?'✓ Added':'Add to Cart'}</button>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function remove(id) {
+  let w=JSON.parse(localStorage.getItem('amzn_wish')||'[]');
+  w=w.filter(x=>x!==id);
+  localStorage.setItem('amzn_wish',JSON.stringify(w));
+  renderWish();
+  toast('Removed from Wishlist');
+}
+
+function addToCart(id) {
+  const p=PRODUCTS.find(x=>x.id===id);
+  const ex=cart.find(c=>c.id===id);
+  if(ex) ex.qty=Math.min(10,ex.qty+1); else cart.push({id,qty:1});
+  localStorage.setItem('amzn_cart',JSON.stringify(cart));
+  document.getElementById('cartBadge').textContent=cart.reduce((a,c)=>a+c.qty,0);
+  const b=document.getElementById('ab'+id);
+  if(b){b.textContent='✓ Added';b.classList.add('added');}
+  toast((p?p.name.slice(0,30)+'...':'')+ ' added to Cart');
+}
+
+function toast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(tmr);tmr=setTimeout(()=>t.classList.remove('show'),3000);
+}
+init();
+</script>
+</body>
+</html>

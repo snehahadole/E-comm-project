@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Today's Deals — Amazon.in</title>
+<link rel="stylesheet" href="style.css"/>
+<style>
+.deals-hero{background:#131921;padding:22px 0;text-align:center;color:#fff}
+.deals-hero h1{font-size:26px;font-weight:400;margin-bottom:6px}
+.deals-hero p{font-size:14px;color:#ccc;margin-bottom:14px}
+.deal-timer-box{display:inline-flex;align-items:center;gap:8px;background:#B12704;color:#fff;padding:8px 20px;border-radius:3px;font-size:14px;font-weight:700}
+.deal-timer{font-size:22px;font-weight:700;letter-spacing:2px;font-family:monospace}
+.deals-filters{display:flex;gap:8px;flex-wrap:wrap;padding:14px 0}
+.df-btn{border:1px solid #ddd;border-radius:20px;padding:5px 14px;font-size:13px;cursor:pointer;background:#fff;transition:all .15s}
+.df-btn:hover,.df-btn.on{background:#232F3E;color:#fff;border-color:#232F3E}
+.d-progress{padding:0 0 6px}
+.d-progress .lbl{font-size:11px;color:#555;margin-bottom:2px}
+.d-progress .lbl strong{color:#B12704}
+.d-bar{height:6px;background:#f0f2f2;border-radius:3px;overflow:hidden;margin-bottom:8px}
+.d-bar-fill{height:100%;background:#B12704;border-radius:3px}
+.d-type{font-size:10px;font-weight:700;background:#232F3E;color:#FF9900;padding:1px 6px;border-radius:2px;display:inline-block;margin-bottom:3px;letter-spacing:.5px}
+.hot-lbl{font-size:11px;color:#B12704;font-weight:700;margin-bottom:3px}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav-top">
+    <div class="logo" onclick="window.location.href='index.html'"><span class="logo-txt">amazon</span><span class="logo-sub">.in</span></div>
+    <div style="flex:1;max-width:600px">
+      <div class="searchbar">
+        <input class="search-inp" type="text" placeholder="Search deals..." onkeydown="if(event.key==='Enter')window.location.href='index.html'"/>
+        <button class="search-btn" onclick="window.location.href='index.html'">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="nav-cart" onclick="window.location.href='index.html'">
+      <svg width="34" height="30" viewBox="0 0 34 30" fill="none"><path d="M1 1h5l3.5 16h16l3.5-11H9" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13" cy="27" r="2" fill="white"/><circle cx="27" cy="27" r="2" fill="white"/></svg>
+      <span class="cart-qty" id="cartBadge">0</span><span class="cart-lbl">Cart</span>
+    </div>
+  </div>
+  <nav class="nav-sub"><div class="nav-sub-inner">
+    <span class="sub-item" onclick="window.location.href='index.html'">← Back</span>
+    <span class="sub-item">Lightning Deals</span>
+    <span class="sub-item">Deal of the Day</span>
+    <span class="sub-item">Coupons</span>
+    <span class="sub-item" onclick="window.location.href='wishlist.html'">Wishlist</span>
+    <span class="sub-item" onclick="window.location.href='admin.html'">Admin</span>
+  </div></nav>
+</header>
+
+<div class="deals-hero">
+  <h1>🔥 Today's Deals</h1>
+  <p>Up to 70% off on thousands of products. Limited time — grab them before they're gone!</p>
+  <div class="deal-timer-box">Deals end in: <span class="deal-timer" id="timer">00:00:00</span></div>
+</div>
+
+<div class="wrap">
+  <div class="deals-filters">
+    <button class="df-btn on" onclick="filter('all',this)">All Deals</button>
+    <button class="df-btn" onclick="filter('lightning',this)">⚡ Lightning Deals</button>
+    <button class="df-btn" onclick="filter('electronics',this)">Electronics</button>
+    <button class="df-btn" onclick="filter('fashion',this)">Fashion</button>
+    <button class="df-btn" onclick="filter('home',this)">Home &amp; Kitchen</button>
+    <button class="df-btn" onclick="filter('beauty',this)">Beauty</button>
+    <button class="df-btn" onclick="filter('sports',this)">Sports</button>
+    <button class="df-btn" onclick="filter('books',this)">Books</button>
+  </div>
+  <div class="prod-grid" id="grid"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<footer>
+  <div class="foot-top" onclick="scrollTo(0,0)">Back to top</div>
+  <div class="foot-bot"><div class="foot-logo">amazon<span>.in</span></div><div class="foot-copy">© 2025, Amazon.in</div></div>
+</footer>
+
+<script src="products.js"></script>
+<script>
+let cart=JSON.parse(localStorage.getItem('amzn_cart')||'[]');
+let tmr;
+const DEALS=PRODUCTS.map((p,i)=>({...p,dtype:i%4===0?'lightning':'deal',claimed:Math.floor(Math.random()*65)+20}));
+
+function init(){
+  document.getElementById('cartBadge').textContent=cart.reduce((a,c)=>a+c.qty,0);
+  render('all');
+  startTimer();
+}
+function filter(cat,btn){
+  document.querySelectorAll('.df-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  render(cat);
+}
+function render(cat){
+  let list=cat==='all'?DEALS:cat==='lightning'?DEALS.filter(d=>d.dtype==='lightning'):DEALS.filter(d=>d.cat===cat);
+  const grid=document.getElementById('grid');
+  grid.innerHTML=list.map(p=>{
+    const off=Math.round((p.mrp-p.price)/p.mrp*100);
+    const inCart=cart.some(c=>c.id===p.id);
+    const stars='★'.repeat(Math.floor(p.rating))+(p.rating%1>=.5?'½':'');
+    return `<div class="prod-card">
+      <div class="prod-badge">${off}% OFF</div>
+      <div class="prod-img">${p.emoji}</div>
+      <div class="d-type">${p.dtype==='lightning'?'⚡ LIGHTNING':'🏷️ DEAL'}</div>
+      ${p.claimed>82?'<div class="hot-lbl">🔥 Almost gone!</div>':''}
+      <div class="d-progress">
+        <div class="lbl">${p.claimed}% <strong>claimed</strong></div>
+        <div class="d-bar"><div class="d-bar-fill" style="width:${p.claimed}%"></div></div>
+      </div>
+      <div class="prod-brand">${p.brand}</div>
+      <div class="prod-name">${p.name}</div>
+      <div class="prod-stars"><span class="stars-ico">${stars}</span><a class="stars-cnt">${p.reviews.toLocaleString()}</a></div>
+      <div class="prod-prices">
+        <span class="price-now">₹${p.price.toLocaleString()}</span>
+        <span class="price-was">₹${p.mrp.toLocaleString()}</span>
+      </div>
+      ${p.prime?'<div class="prime-lbl">✓ Prime</div>':''}
+      <button class="add-btn ${inCart?'added':''}" id="ab${p.id}" onclick="addToCart(${p.id})">${inCart?'✓ Added':'Add to Cart'}</button>
+    </div>`;
+  }).join('');
+}
+function addToCart(id){
+  const p=PRODUCTS.find(x=>x.id===id);
+  const ex=cart.find(c=>c.id===id);
+  if(ex) ex.qty=Math.min(10,ex.qty+1); else cart.push({id,qty:1});
+  localStorage.setItem('amzn_cart',JSON.stringify(cart));
+  document.getElementById('cartBadge').textContent=cart.reduce((a,c)=>a+c.qty,0);
+  const b=document.getElementById('ab'+id);if(b){b.textContent='✓ Added';b.classList.add('added');}
+  toast((p?p.name.slice(0,28)+'...':'')+ ' added to Cart');
+}
+function startTimer(){
+  function tick(){
+    const now=new Date(),mid=new Date(now);mid.setHours(24,0,0,0);
+    const d=Math.floor((mid-now)/1000);
+    const h=Math.floor(d/3600),m=Math.floor((d%3600)/60),s=d%60;
+    const el=document.getElementById('timer');
+    if(el) el.textContent=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    setTimeout(tick,1000);
+  }tick();
+}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(tmr);tmr=setTimeout(()=>t.classList.remove('show'),3000);}
+init();
+</script>
+</body>
+</html>

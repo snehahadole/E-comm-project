@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Admin Dashboard — Amazon.in</title>
+<link rel="stylesheet" href="style.css"/>
+<style>
+body{background:#f0f2f2}
+.admin-wrap{display:grid;grid-template-columns:210px 1fr;min-height:calc(100vh - 60px)}
+.a-sidebar{background:#232F3E}
+.a-sb-hdr{padding:16px;color:#fff;font-size:13px;border-bottom:1px solid rgba(255,255,255,.1)}
+.a-sb-hdr strong{display:block;font-size:15px;margin-top:2px}
+.a-sb-sec{font-size:11px;color:#FF9900;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:14px 16px 6px}
+.a-link{color:#ccc;font-size:13px;padding:9px 16px;cursor:pointer;display:block;border-left:3px solid transparent;transition:all .15s}
+.a-link:hover{color:#fff;background:#37475A}
+.a-link.on{color:#FF9900;border-left-color:#FF9900;background:#37475A}
+.a-main{padding:20px}
+.a-pg{display:none}.a-pg.on{display:block}
+.a-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:8px}
+.a-topbar h1{font-size:22px;font-weight:400}
+.a-search{border:1px solid #888;border-radius:3px;padding:7px 10px;font-size:13px;min-width:220px;outline:none}
+.a-search:focus{border-color:#e77600}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:18px}
+.stat-card{background:#fff;border:1px solid #d5d9d9;border-radius:4px;padding:14px}
+.stat-card .n{font-size:28px;font-weight:700;margin-bottom:3px}
+.stat-card .n.g{color:#007600}.stat-card .n.o{color:#FF9900}.stat-card .n.r{color:#B12704}
+.stat-card .l{font-size:11px;color:#565959;text-transform:uppercase;letter-spacing:.5px}
+.stat-card .s{font-size:12px;color:#888;margin-top:2px}
+.a-card{background:#fff;border:1px solid #d5d9d9;border-radius:4px;margin-bottom:14px;overflow:hidden}
+.a-card-hdr{background:#f0f2f2;border-bottom:1px solid #d5d9d9;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.a-card-hdr strong{font-size:15px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{background:#f0f2f2;padding:9px 12px;text-align:left;font-size:11px;font-weight:700;color:#565959;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid #e7e7e7;white-space:nowrap}
+.tbl td{padding:10px 12px;border-bottom:1px solid #f5f5f5;vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:#fafafa}
+.bdg{display:inline-block;padding:2px 8px;border-radius:3px;font-size:11px;font-weight:700}
+.bdg-proc{background:#FFF9E6;color:#BB8000;border:1px solid #BB8000}
+.bdg-ship{background:#E6F3FF;color:#0066CC;border:1px solid #0066CC}
+.bdg-delv{background:#E6F5E6;color:#007600;border:1px solid #007600}
+.bdg-upi{background:#e3f2fd;color:#1565C0}
+.bdg-card{background:#f5f5f5;color:#333;border:1px solid #ddd}
+.bdg-cod{background:#fff8e1;color:#BB8000;border:1px solid #BB8000}
+.bdg-netbanking{background:#e8f5e9;color:#2E7D32;border:1px solid #2E7D32}
+.bdg-emi{background:#fce4ec;color:#C62828;border:1px solid #C62828}
+.bdg-paid{background:#E6F5E6;color:#007600;border:1px solid #007600}
+.status-sel{border:1px solid #888;border-radius:3px;padding:3px 6px;font-size:12px;background:#f0f2f2}
+.del-btn{background:#fff;border:1px solid #B12704;color:#B12704;padding:3px 10px;border-radius:3px;font-size:12px}
+.del-btn:hover{background:#fce4ec}
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:120px;border-left:2px solid #ddd;border-bottom:2px solid #ddd;padding:8px 8px 0;overflow-x:auto}
+.bar-wrap{display:flex;flex-direction:column;align-items:center;gap:3px;flex-shrink:0;min-width:44px}
+.bar{background:#FF9900;border-radius:2px 2px 0 0;width:36px;min-height:4px;cursor:pointer}
+.bar:hover{background:#e47911}
+.bar-lbl{font-size:10px;color:#565959;text-align:center}
+.bar-val{font-size:10px;color:#B12704;font-weight:700}
+.pm-bar-row{margin-bottom:8px}
+.pm-bar-hdr{display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px}
+.pm-bar-hdr span:first-child{font-weight:700;text-transform:uppercase}
+.pm-track{background:#f0f2f2;border-radius:3px;height:8px;overflow:hidden}
+.pm-fill{height:100%;border-radius:3px}
+.filter-bar{display:flex;gap:6px;padding:10px 14px;border-bottom:1px solid #e7e7e7;background:#fafafa;flex-wrap:wrap}
+.f-btn{border:1px solid #ddd;border-radius:20px;padding:4px 12px;font-size:12px;cursor:pointer;background:#fff}
+.f-btn:hover,.f-btn.on{background:#232F3E;color:#fff;border-color:#232F3E}
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+@media(max-width:768px){.admin-wrap{grid-template-columns:1fr}.a-sidebar{display:none}.charts-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header style="position:sticky;top:0;z-index:200">
+  <div class="nav-top" style="justify-content:space-between">
+    <div class="logo" onclick="window.location.href='index.html'"><span class="logo-txt">amazon</span><span class="logo-sub">.in</span></div>
+    <span style="color:#ccc;font-size:13px;margin-left:8px">/ Admin Dashboard</span>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:14px">
+      <span style="color:#ccc;font-size:13px" id="adminUser"></span>
+      <a href="index.html" style="color:#FF9900;font-size:13px">← Back to Store</a>
+    </div>
+  </div>
+</header>
+
+<div class="admin-wrap">
+  <!-- Sidebar -->
+  <div class="a-sidebar">
+    <div class="a-sb-hdr">Admin Panel<strong>Amazon.in</strong></div>
+    <div class="a-sb-sec">Dashboard</div>
+    <a class="a-link on" onclick="switchPg('overview',this)">📊 Overview</a>
+    <a class="a-link" onclick="switchPg('orders',this)">📦 All Orders</a>
+    <a class="a-link" onclick="switchPg('users',this)">👥 All Users</a>
+    <a class="a-link" onclick="switchPg('payments',this)">💳 Payments</a>
+    <a class="a-link" onclick="switchPg('products',this)">🏷️ Products</a>
+    <div class="a-sb-sec">Tools</div>
+    <a class="a-link" onclick="window.location.href='index.html'">🏪 Store Front</a>
+    <a class="a-link" onclick="window.location.href='account.html'">👤 Account</a>
+    <a class="a-link" onclick="clearAll()" style="color:#ef9999">🗑️ Clear Data</a>
+  </div>
+
+  <!-- Main -->
+  <div class="a-main">
+
+    <!-- OVERVIEW -->
+    <div class="a-pg on" id="pg-overview">
+      <div class="a-topbar"><h1>Overview</h1><span style="font-size:13px;color:#565959">Updated: <span id="updAt"></span></span></div>
+      <div class="stats-row" id="ovStats"></div>
+      <div class="charts-row">
+        <div class="a-card"><div class="a-card-hdr"><strong>Revenue by Category</strong></div><div style="padding:14px"><div class="bar-chart" id="catChart"></div></div></div>
+        <div class="a-card"><div class="a-card-hdr"><strong>Payment Methods</strong></div><div style="padding:14px" id="pmChart"></div></div>
+      </div>
+      <div class="a-card">
+        <div class="a-card-hdr"><strong>Recent Orders</strong><a style="color:#007185;font-size:13px" onclick="switchPg('orders',document.querySelector('[onclick*=orders]'))">View all</a></div>
+        <div style="overflow-x:auto"><table class="tbl" id="recentTbl"></table></div>
+      </div>
+    </div>
+
+    <!-- ORDERS -->
+    <div class="a-pg" id="pg-orders">
+      <div class="a-topbar"><h1>All Orders</h1><input class="a-search" type="text" placeholder="Search order ID, name..." oninput="filterOrd(this.value)"/></div>
+      <div class="a-card">
+        <div class="filter-bar">
+          <button class="f-btn on" onclick="filtOrdSt('all',this)">All</button>
+          <button class="f-btn" onclick="filtOrdSt('Processing',this)">Processing</button>
+          <button class="f-btn" onclick="filtOrdSt('Shipped',this)">Shipped</button>
+          <button class="f-btn" onclick="filtOrdSt('Delivered',this)">Delivered</button>
+        </div>
+        <div style="overflow-x:auto"><table class="tbl" id="ordTbl"></table></div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="a-pg" id="pg-users">
+      <div class="a-topbar"><h1>All Users</h1><input class="a-search" type="text" placeholder="Search name or email..." oninput="filterUsr(this.value)"/></div>
+      <div class="a-card"><div style="overflow-x:auto"><table class="tbl" id="usrTbl"></table></div></div>
+    </div>
+
+    <!-- PAYMENTS -->
+    <div class="a-pg" id="pg-payments">
+      <div class="a-topbar"><h1>Payment Records</h1></div>
+      <div class="stats-row" id="payStats"></div>
+      <div class="a-card"><div class="a-card-hdr"><strong>All Transactions</strong></div><div style="overflow-x:auto"><table class="tbl" id="payTbl"></table></div></div>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div class="a-pg" id="pg-products">
+      <div class="a-topbar"><h1>Product Catalog</h1><input class="a-search" type="text" placeholder="Search products..." oninput="filterProd(this.value)"/></div>
+      <div class="a-card"><div style="overflow-x:auto"><table class="tbl" id="prodTbl"></table></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="products.js"></script>
+<script src="db.js"></script>
+<script>
+let allOrders=[], allUsers=[], ordSt='all', ordQ='', usrQ='', prodQ='', tmr;
+
+async function init(){
+  await initDB();
+  document.getElementById('updAt').textContent = new Date().toLocaleString('en-IN');
+  const u=JSON.parse(localStorage.getItem('amzn_user')||'null');
+  if(u) document.getElementById('adminUser').textContent='Logged in as: '+u.fname;
+  allOrders = await dbGetAll('orders');
+  allUsers  = await dbGetAll('users');
+  renderOverview();
+}
+
+function switchPg(name, el){
+  document.querySelectorAll('.a-pg').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.a-link').forEach(a=>a.classList.remove('on'));
+  document.getElementById('pg-'+name).classList.add('on');
+  if(el) el.classList.add('on');
+  if(name==='orders')   renderOrders();
+  if(name==='users')    renderUsers();
+  if(name==='payments') renderPayments();
+  if(name==='products') renderProducts();
+}
+
+// OVERVIEW
+function renderOverview(){
+  const rev  = allOrders.reduce((a,o)=>a+(o.total||0),0);
+  const sold = allOrders.reduce((a,o)=>a+o.items.reduce((b,i)=>b+i.qty,0),0);
+  const proc = allOrders.filter(o=>o.status==='Processing').length;
+  document.getElementById('ovStats').innerHTML=`
+    <div class="stat-card"><div class="n g">₹${rev.toLocaleString()}</div><div class="l">Total Revenue</div><div class="s">All time</div></div>
+    <div class="stat-card"><div class="n o">${allOrders.length}</div><div class="l">Total Orders</div></div>
+    <div class="stat-card"><div class="n">${allUsers.length}</div><div class="l">Registered Users</div></div>
+    <div class="stat-card"><div class="n">${sold}</div><div class="l">Items Sold</div></div>
+    <div class="stat-card"><div class="n">₹${allOrders.length?Math.round(rev/allOrders.length).toLocaleString():'0'}</div><div class="l">Avg Order Value</div></div>
+    <div class="stat-card"><div class="n r">${proc}</div><div class="l">Pending Orders</div></div>`;
+  // Cat chart
+  const catRev={};
+  allOrders.forEach(o=>o.items.forEach(i=>{
+    const p=PRODUCTS.find(x=>x.id===i.id);
+    if(p) catRev[p.cat]=(catRev[p.cat]||0)+p.price*i.qty;
+  }));
+  const max=Math.max(...Object.values(catRev),1);
+  const cats={electronics:'Elec',mobiles:'Mobile',fashion:'Fashion',home:'Home',beauty:'Beauty',sports:'Sports',books:'Books',toys:'Toys'};
+  document.getElementById('catChart').innerHTML=Object.entries(catRev).map(([c,r])=>`
+    <div class="bar-wrap">
+      <div class="bar-val">₹${Math.round(r/1000)}k</div>
+      <div class="bar" style="height:${Math.round(r/max*100)}px"></div>
+      <div class="bar-lbl">${cats[c]||c}</div>
+    </div>`).join('')||'<div style="padding:1rem;font-size:13px;color:#565959">No data yet</div>';
+  // PM chart
+  const pmC={};
+  allOrders.forEach(o=>{pmC[o.paymentMethod]=(pmC[o.paymentMethod]||0)+1;});
+  const pmColors={upi:'#007185',card:'#B12704',netbanking:'#007600',emi:'#8B5CF6',cod:'#BB8000'};
+  document.getElementById('pmChart').innerHTML=Object.entries(pmC).length
+    ? Object.entries(pmC).map(([pm,cnt])=>{
+        const pct=Math.round(cnt/allOrders.length*100);
+        return `<div class="pm-bar-row">
+          <div class="pm-bar-hdr"><span>${pm}</span><span style="color:#565959">${cnt} (${pct}%)</span></div>
+          <div class="pm-track"><div class="pm-fill" style="width:${pct}%;background:${pmColors[pm]||'#FF9900'}"></div></div>
+        </div>`;
+      }).join('')
+    : '<div style="font-size:13px;color:#565959;padding:8px 0">No payments yet</div>';
+  // Recent
+  buildOrdTbl('recentTbl', [...allOrders].sort((a,b)=>new Date(b.placedAt)-new Date(a.placedAt)).slice(0,5), false);
+}
+
+// ORDERS
+function renderOrders(){
+  let list=[...allOrders].sort((a,b)=>new Date(b.placedAt)-new Date(a.placedAt));
+  if(ordSt!=='all') list=list.filter(o=>o.status===ordSt);
+  if(ordQ) list=list.filter(o=>o.orderId.toLowerCase().includes(ordQ)||(o.address.name||'').toLowerCase().includes(ordQ)||o.userEmail.includes(ordQ));
+  buildOrdTbl('ordTbl', list, true);
+}
+function buildOrdTbl(id, list, actions){
+  const t=document.getElementById(id);
+  if(!list.length){t.innerHTML='<tr><td style="padding:2rem;text-align:center;color:#565959" colspan="8">No orders found</td></tr>';return;}
+  t.innerHTML=`<thead><tr><th>Order ID</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th>${actions?'<th>Actions</th>':''}</tr></thead><tbody>`+
+  list.map(o=>{
+    const items=o.items.map(i=>{const p=PRODUCTS.find(x=>x.id===i.id);return p?`${p.emoji}×${i.qty}`:''}).join(' ');
+    const sc=o.status==='Processing'?'bdg-proc':o.status==='Shipped'?'bdg-ship':'bdg-delv';
+    return `<tr>
+      <td><code style="font-size:11px;color:#007185">#${o.orderId}</code></td>
+      <td style="white-space:nowrap;font-size:12px">${new Date(o.placedAt).toLocaleDateString('en-IN')}</td>
+      <td><strong>${o.address.name||'Guest'}</strong><br/><span style="font-size:11px;color:#565959">${o.userEmail}</span></td>
+      <td>${items}</td>
+      <td style="font-weight:700;color:#B12704">₹${(o.total||0).toLocaleString()}</td>
+      <td><span class="bdg bdg-${o.paymentMethod}">${(o.paymentMethod||'').toUpperCase()}</span></td>
+      <td>${actions?`<select class="status-sel" onchange="updSt('${o.orderId}',this.value)"><option ${o.status==='Processing'?'selected':''}>Processing</option><option ${o.status==='Shipped'?'selected':''}>Shipped</option><option ${o.status==='Delivered'?'selected':''}>Delivered</option></select>`:`<span class="bdg ${sc}">${o.status}</span>`}</td>
+      ${actions?`<td><button class="del-btn" onclick="delOrd('${o.orderId}')">Delete</button></td>`:''}
+    </tr>`;
+  }).join('')+'</tbody>';
+}
+function filterOrd(v){ordQ=v.toLowerCase();renderOrders();}
+function filtOrdSt(s,btn){ordSt=s;document.querySelectorAll('#pg-orders .f-btn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderOrders();}
+async function updSt(id,s){const o=allOrders.find(x=>x.orderId===id);if(o){o.status=s;await dbPut('orders',o);toast('Status updated to '+s);}}
+async function delOrd(id){
+  if(!confirm('Delete order #'+id+'?'))return;
+  await new Promise((r,j)=>{const tx=_db.transaction('orders','readwrite');const req=tx.objectStore('orders').delete(id);req.onsuccess=r;req.onerror=j;});
+  allOrders=allOrders.filter(o=>o.orderId!==id);renderOrders();renderOverview();toast('Order deleted');
+}
+
+// USERS
+function renderUsers(){
+  let list=[...allUsers];
+  if(usrQ) list=list.filter(u=>u.email.toLowerCase().includes(usrQ)||(u.fname+' '+(u.lname||'')).toLowerCase().includes(usrQ));
+  const t=document.getElementById('usrTbl');
+  if(!list.length){t.innerHTML='<tr><td style="padding:2rem;text-align:center;color:#565959" colspan="5">No users found</td></tr>';return;}
+  t.innerHTML=`<thead><tr><th>#</th><th>Name</th><th>Email</th><th>Member Since</th><th>Orders</th><th>Total Spent</th></tr></thead><tbody>`+
+  list.map((u,i)=>{
+    const ords=allOrders.filter(o=>o.userEmail===u.email);
+    const spent=ords.reduce((a,o)=>a+(o.total||0),0);
+    return `<tr>
+      <td style="color:#888">${i+1}</td>
+      <td style="font-weight:700">${u.fname} ${u.lname||''}</td>
+      <td style="color:#007185">${u.email}</td>
+      <td style="font-size:12px">${new Date(u.createdAt||Date.now()).toLocaleDateString('en-IN')}</td>
+      <td style="text-align:center"><span style="background:#f0f2f2;padding:2px 8px;border-radius:3px;font-weight:700">${ords.length}</span></td>
+      <td style="font-weight:700;color:#007600">₹${spent.toLocaleString()}</td>
+    </tr>`;
+  }).join('')+'</tbody>';
+}
+function filterUsr(v){usrQ=v.toLowerCase();renderUsers();}
+
+// PAYMENTS
+function renderPayments(){
+  const pmRev={};
+  allOrders.forEach(o=>{pmRev[o.paymentMethod]=(pmRev[o.paymentMethod]||0)+(o.total||0);});
+  const labels={upi:'UPI',card:'Card',netbanking:'Net Banking',emi:'EMI',cod:'Cash on Delivery'};
+  document.getElementById('payStats').innerHTML=Object.entries(pmRev).map(([pm,r])=>`
+    <div class="stat-card"><div class="n g">₹${r.toLocaleString()}</div><div class="l">${labels[pm]||pm}</div><div class="s">${allOrders.filter(o=>o.paymentMethod===pm).length} txns</div></div>`).join('')||
+    '<div class="stat-card"><div class="n">₹0</div><div class="l">Total Revenue</div></div>';
+  const sorted=[...allOrders].sort((a,b)=>new Date(b.placedAt)-new Date(a.placedAt));
+  const t=document.getElementById('payTbl');
+  if(!sorted.length){t.innerHTML='<tr><td style="padding:2rem;text-align:center;color:#565959" colspan="5">No payments yet</td></tr>';return;}
+  t.innerHTML=`<thead><tr><th>Date &amp; Time</th><th>Order ID</th><th>Customer</th><th>Method</th><th>Amount</th><th>Status</th></tr></thead><tbody>`+
+  sorted.map(o=>`<tr>
+    <td style="font-size:12px;white-space:nowrap">${new Date(o.placedAt).toLocaleString('en-IN')}</td>
+    <td><code style="font-size:11px;color:#007185">#${o.orderId}</code></td>
+    <td>${o.address.name||'Guest'}<br/><span style="font-size:11px;color:#565959">${o.userEmail}</span></td>
+    <td><span class="bdg bdg-${o.paymentMethod}">${(o.paymentMethod||'').toUpperCase()}</span></td>
+    <td style="font-weight:700;color:#007600">₹${(o.total||0).toLocaleString()}</td>
+    <td><span class="bdg bdg-paid">✓ Paid</span></td>
+  </tr>`).join('')+'</tbody>';
+}
+
+// PRODUCTS
+function renderProducts(){
+  let list=prodQ?PRODUCTS.filter(p=>p.name.toLowerCase().includes(prodQ)||p.brand.toLowerCase().includes(prodQ)||p.cat.includes(prodQ)):PRODUCTS;
+  document.getElementById('prodTbl').innerHTML=`<thead><tr><th>Image</th><th>Name</th><th>Brand</th><th>Category</th><th>MRP</th><th>Price</th><th>Off</th><th>Rating</th><th>Reviews</th></tr></thead><tbody>`+
+  list.map(p=>{const off=Math.round((p.mrp-p.price)/p.mrp*100);return `<tr>
+    <td style="text-align:center;font-size:1.6rem">${p.emoji}</td>
+    <td style="max-width:220px;font-weight:600">${p.name}</td>
+    <td style="color:#565959">${p.brand}</td>
+    <td><span style="background:#f0f2f2;padding:1px 7px;border-radius:3px;font-size:11px;text-transform:uppercase">${p.cat}</span></td>
+    <td style="text-decoration:line-through;color:#888">₹${p.mrp.toLocaleString()}</td>
+    <td style="font-weight:700;color:#B12704">₹${p.price.toLocaleString()}</td>
+    <td style="color:#007600;font-weight:700">${off}%</td>
+    <td><span style="color:#FF9900">★</span> ${p.rating}</td>
+    <td style="color:#007185">${p.reviews.toLocaleString()}</td>
+  </tr>`;}).join('')+'</tbody>';
+}
+function filterProd(v){prodQ=v.toLowerCase();renderProducts();}
+
+async function clearAll(){
+  if(!confirm('Delete ALL orders and users permanently?'))return;
+  if(!confirm('Are you absolutely sure?'))return;
+  await new Promise(r=>{const tx=_db.transaction('orders','readwrite');tx.objectStore('orders').clear();tx.oncomplete=r;});
+  await new Promise(r=>{const tx=_db.transaction('users','readwrite');tx.objectStore('users').clear();tx.oncomplete=r;});
+  localStorage.removeItem('amzn_user');localStorage.removeItem('amzn_cart');localStorage.removeItem('amzn_wish');
+  allOrders=[];allUsers=[];renderOverview();toast('All data cleared');
+}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(tmr);tmr=setTimeout(()=>t.classList.remove('show'),3000);}
+init();
+</script>
+</body>
+</html>
